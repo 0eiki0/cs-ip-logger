@@ -1,0 +1,7 @@
+en:
+  site_settings:
+    cs_ip_logger_enabled: "Enable the IP log: stores the IP addresses of logged-in users and shows overlaps (possible duplicate accounts)."
+    cs_ip_logger_retention_days: "Number of days without further use after which an IP entry is deleted automatically (privacy)."
+    cs_ip_logger_moderators_can_view: "Moderators may see the IP log on a user's admin page (the overview under Plugins stays admin-only)."
+    cs_ip_logger_match_subnet: "Count similar IPs as overlaps: same network instead of the exact same IP (IPv4 /24, IPv6 /64). Finds more, but also more false positives."
+    cs_ip_logger_ignored_ips: "IP addresses or networks (e.g. 10.0.0.0/8) that never count as an overlap – e.g. schools, companies or known shared connections."

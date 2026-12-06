@@ -1,0 +1,7 @@
+de:
+  site_settings:
+    cs_ip_logger_enabled: "IP-Protokoll aktivieren: speichert die IP-Adressen angemeldeter Nutzer und zeigt Überschneidungen (mögliche Doppelaccounts) an."
+    cs_ip_logger_retention_days: "Nach wie vielen Tagen ohne erneute Nutzung ein IP-Eintrag automatisch gelöscht wird (Datenschutz)."
+    cs_ip_logger_moderators_can_view: "Moderatoren dürfen das IP-Protokoll auf der Admin-Seite eines Benutzers sehen (die Übersicht unter Plugins bleibt Admins vorbehalten)."
+    cs_ip_logger_match_subnet: "Ähnliche IPs als Überschneidung werten: gleiches Netz statt exakt gleicher IP (IPv4 /24, IPv6 /64). Findet mehr, aber auch mehr Fehltreffer."
+    cs_ip_logger_ignored_ips: "IP-Adressen oder Netze (z. B. 10.0.0.0/8), die nie als Überschneidung zählen – z. B. Schulen, Firmen oder bekannte Gemeinschafts-Anschlüsse."

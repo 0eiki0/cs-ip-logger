@@ -1,0 +1,49 @@
+de:
+  js:
+    cs_ip_logger:
+      title: "IP-Protokoll"
+      overlaps:
+        tab: "Überschneidungen"
+        description: "IP-Adressen, die von mehreren Konten genutzt wurden."
+        empty: "Keine Überschneidungen gefunden."
+        accounts:
+          one: "%{count} Konto"
+          other: "%{count} Konten"
+        load_more: "Mehr laden"
+      search:
+        tab: "Suche"
+        description: "Nach Benutzername, IP-Adresse oder Netz (z. B. 1.2.3.0/24) suchen."
+        placeholder: "Benutzername, IP oder Netz …"
+        submit: "Suchen"
+        none: "Kein Benutzer und keine gültige IP-Adresse: „%{query}“."
+        no_accounts: "Kein Konto hat diese IP genutzt."
+      user:
+        button: "IP-Protokoll"
+        hide: "IP-Protokoll ausblenden"
+        linked: "Konten mit gleicher IP"
+        no_linked: "Keine anderen Konten mit gleicher IP."
+        shared_ips:
+          one: "%{count} gemeinsame IP"
+          other: "%{count} gemeinsame IPs"
+        ips: "Genutzte IP-Adressen"
+        no_ips: "Noch keine IP-Adressen erfasst."
+        shared_with:
+          one: "von %{count} weiteren Konto genutzt"
+          other: "von %{count} weiteren Konten genutzt"
+        ignored: "ignoriert"
+      columns:
+        ip: "IP"
+        first_seen: "Zuerst"
+        last_seen: "Zuletzt"
+        registered: "registriert"
+      status:
+        admin: "Admin"
+        moderator: "Moderator"
+        suspended: "gesperrt"
+        silenced: "stummgeschaltet"
+      error: "Konnte nicht geladen werden."
+  admin_js:
+    admin:
+      site_settings:
+        categories:
+          cs_ip_logger: "IP-Protokoll"

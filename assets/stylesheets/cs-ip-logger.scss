@@ -1,0 +1,163 @@
+.cs-ip-logger {
+  margin: 1em 0;
+
+  &__intro {
+    color: var(--primary-medium);
+  }
+
+  &__empty {
+    color: var(--primary-medium);
+    font-style: italic;
+  }
+
+  &__error {
+    color: var(--danger);
+  }
+
+  &__more {
+    margin-top: 1em;
+  }
+
+  h3 {
+    margin: 1.25em 0 0.5em;
+  }
+
+  code {
+    font-size: var(--font-down-1);
+  }
+}
+
+.cs-ip-group {
+  border: 1px solid var(--primary-low);
+  border-radius: var(--d-border-radius, 6px);
+  margin-bottom: 1em;
+  overflow: hidden;
+
+  &__header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.75em;
+    padding: 0.5em 0.75em;
+    background: var(--primary-very-low);
+    border-bottom: 1px solid var(--primary-low);
+  }
+
+  &__ip {
+    font-weight: bold;
+  }
+
+  &__count {
+    color: var(--danger);
+    font-weight: bold;
+  }
+
+  &__time {
+    margin-left: auto;
+    color: var(--primary-medium);
+    font-size: var(--font-down-1);
+  }
+}
+
+.cs-ip-account {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35em 0.75em;
+  padding: 0.5em 0.75em;
+
+  & + & {
+    border-top: 1px solid var(--primary-very-low);
+  }
+
+  &__user {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4em;
+    color: var(--primary);
+  }
+
+  &__username {
+    font-weight: bold;
+  }
+
+  &__name {
+    color: var(--primary-medium);
+  }
+
+  &__meta {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15em;
+    flex-basis: 100%;
+    padding-left: calc(25px + 0.4em);
+    font-size: var(--font-down-1);
+    color: var(--primary-high);
+  }
+
+  &__times {
+    color: var(--primary-medium);
+  }
+}
+
+.cs-ip-tag {
+  display: inline-block;
+  padding: 0 0.4em;
+  border-radius: 3px;
+  font-size: var(--font-down-2);
+  background: var(--primary-low);
+  color: var(--primary-high);
+
+  &--staff {
+    background: var(--tertiary-low);
+    color: var(--tertiary);
+  }
+
+  &--bad {
+    background: var(--danger-low);
+    color: var(--danger);
+  }
+
+  & + & {
+    margin-left: 0.25em;
+  }
+}
+
+.cs-ip-table {
+  width: 100%;
+
+  th,
+  td {
+    padding: 0.35em 0.5em;
+    text-align: left;
+  }
+
+  &__shared td {
+    background: var(--danger-low);
+  }
+}
+
+.cs-ip-search__form {
+  display: flex;
+  gap: 0.5em;
+  margin-bottom: 1em;
+
+  input {
+    flex: 1;
+    max-width: 30em;
+    margin: 0;
+  }
+}
+
+.cs-ip-search__user {
+  border: 1px solid var(--primary-low);
+  border-radius: var(--d-border-radius, 6px);
+}
+
+.cs-ip-logger-user {
+  flex-basis: 100%;
+
+  .cs-ip-report {
+    margin-top: 0.75em;
+  }
+}

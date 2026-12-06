@@ -1,0 +1,49 @@
+en:
+  js:
+    cs_ip_logger:
+      title: "IP log"
+      overlaps:
+        tab: "Overlaps"
+        description: "IP addresses used by more than one account."
+        empty: "No overlaps found."
+        accounts:
+          one: "%{count} account"
+          other: "%{count} accounts"
+        load_more: "Load more"
+      search:
+        tab: "Search"
+        description: "Search by username, IP address or network (e.g. 1.2.3.0/24)."
+        placeholder: "Username, IP or network …"
+        submit: "Search"
+        none: "No user and no valid IP address: “%{query}”."
+        no_accounts: "No account has used this IP."
+      user:
+        button: "IP log"
+        hide: "Hide IP log"
+        linked: "Accounts with the same IP"
+        no_linked: "No other accounts with the same IP."
+        shared_ips:
+          one: "%{count} shared IP"
+          other: "%{count} shared IPs"
+        ips: "IP addresses used"
+        no_ips: "No IP addresses recorded yet."
+        shared_with:
+          one: "used by %{count} other account"
+          other: "used by %{count} other accounts"
+        ignored: "ignored"
+      columns:
+        ip: "IP"
+        first_seen: "First"
+        last_seen: "Last"
+        registered: "registered"
+      status:
+        admin: "Admin"
+        moderator: "Moderator"
+        suspended: "suspended"
+        silenced: "silenced"
+      error: "Could not be loaded."
+  admin_js:
+    admin:
+      site_settings:
+        categories:
+          cs_ip_logger: "IP log"
