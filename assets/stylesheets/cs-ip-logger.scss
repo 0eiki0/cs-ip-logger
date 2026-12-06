@@ -161,3 +161,87 @@
     margin-top: 0.75em;
   }
 }
+
+.cs-ip-tag--ok {
+  background: var(--success-low);
+  color: var(--success);
+}
+
+.cs-ip-switch {
+  display: flex;
+  gap: 0.5em;
+  margin-bottom: 1em;
+}
+
+.cs-ip-group {
+  &--reopened {
+    border-color: var(--danger-medium);
+  }
+
+  &__note {
+    padding: 0.4em 0.75em;
+    font-size: var(--font-down-1);
+    color: var(--primary-medium);
+    border-top: 1px solid var(--primary-very-low);
+  }
+
+  &__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5em;
+    padding: 0.5em 0.75em;
+    border-top: 1px solid var(--primary-low);
+    background: var(--primary-very-low);
+  }
+
+  &__pair-form {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5em;
+    padding: 0.5em 0.75em;
+    border-top: 1px solid var(--primary-low);
+
+    p {
+      flex-basis: 100%;
+      margin: 0;
+      font-size: var(--font-down-1);
+      color: var(--primary-medium);
+    }
+
+    input {
+      flex: 1;
+      min-width: 12em;
+      margin: 0;
+    }
+  }
+}
+
+.cs-ip-account__actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4em;
+  margin-left: auto;
+}
+
+.cs-ip-pairs__form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5em;
+  margin-bottom: 1.25em;
+
+  input {
+    margin: 0;
+    width: 12em;
+  }
+
+  .cs-ip-pairs__note {
+    flex: 1;
+    min-width: 14em;
+  }
+}
+
+.cs-ip-pair .cs-ip-group__header .btn {
+  margin-left: 0.5em;
+}

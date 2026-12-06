@@ -24,6 +24,11 @@ export default {
           route: "adminPlugins.show.cs-ip-logger-search",
           description: "cs_ip_logger.search.description",
         },
+        {
+          label: "cs_ip_logger.pairs.tab",
+          route: "adminPlugins.show.cs-ip-logger-pairs",
+          description: "cs_ip_logger.pairs.description",
+        },
       ]);
     });
   },

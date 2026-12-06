@@ -49,10 +49,23 @@ module ::CsIpLogger
       ignored.empty? ? extra : extra.merge(ignored: ignored)
     end
 
-    # IPs/Netze, die von mehr als einem Konto genutzt wurden
-    def self.overlaps(page: 0)
-      page = [page.to_i, 0].max
-      rows = DB.query(<<~SQL, **params(limit: PAGE_SIZE, offset: page * PAGE_SIZE))
+    # IPs/Netze, die von mehr als einem Konto genutzt wurden.
+    # status "open": noch nicht erledigt (oder seitdem ein neues Konto dazu)
+    # status "done": als erledigt markiert
+    # Gruppen, in denen jedes Kontenpaar als Ausnahme eingetragen ist,
+    # erscheinen in keiner der beiden Listen.
+    def self.overlaps(offset: 0, status: "open")
+      offset = [offset.to_i, 0].max
+      done = status.to_s == "done"
+      status_sql =
+        if done
+          "r.id IS NOT NULL AND g.user_ids <@ r.user_ids"
+        else
+          "(r.id IS NULL OR NOT (g.user_ids <@ r.user_ids))"
+        end
+      order_sql = done ? "r.updated_at DESC" : "g.last_seen_at DESC"
+
+      rows = DB.query(<<~SQL, **params(limit: PAGE_SIZE, offset: offset))
         WITH logs AS (
           SELECT l.user_id, l.ip_address, l.first_seen_at, l.last_seen_at,
                  #{key_sql} AS ip_key, #{key_text_sql} AS ip_text
@@ -60,46 +73,77 @@ module ::CsIpLogger
           WHERE l.user_id > 0#{ignored_sql}
         ),
         groups AS (
-          SELECT ip_key, COUNT(DISTINCT user_id) AS user_count,
+          SELECT ip_key, MIN(ip_text) AS ip_text,
+                 ARRAY_AGG(DISTINCT user_id ORDER BY user_id) AS user_ids,
+                 COUNT(DISTINCT user_id) AS user_count,
                  MAX(last_seen_at) AS last_seen_at
           FROM logs
           GROUP BY ip_key
           HAVING COUNT(DISTINCT user_id) > 1
-          ORDER BY MAX(last_seen_at) DESC
+        ),
+        picked AS (
+          SELECT g.ip_key, g.ip_text, g.user_ids, g.user_count, g.last_seen_at,
+                 r.id AS review_id, r.updated_at AS reviewed_at,
+                 r.reviewed_by_id, r.note AS review_note
+          FROM groups g
+          LEFT JOIN cs_ip_reviews r ON r.ip_key = g.ip_text
+          WHERE #{status_sql}
+            AND EXISTS (
+              SELECT 1
+              FROM unnest(g.user_ids) a(id)
+              JOIN unnest(g.user_ids) b(id) ON a.id < b.id
+              WHERE NOT EXISTS (
+                SELECT 1 FROM cs_ip_allowed_pairs p
+                WHERE p.user_id_a = a.id AND p.user_id_b = b.id
+              )
+            )
+          ORDER BY #{order_sql}
           LIMIT :limit OFFSET :offset
         )
-        SELECT l.ip_text, g.user_count, g.last_seen_at AS group_last_seen_at,
+        SELECT p.ip_text, p.user_count, p.last_seen_at AS group_last_seen_at,
+               p.review_id, p.reviewed_at, p.reviewed_by_id, p.review_note,
                l.user_id, host(l.ip_address) AS ip,
                l.first_seen_at, l.last_seen_at
-        FROM groups g
-        JOIN logs l ON l.ip_key = g.ip_key
-        ORDER BY g.last_seen_at DESC, l.ip_text, l.last_seen_at DESC
+        FROM picked p
+        JOIN logs l ON l.ip_key = p.ip_key
+        ORDER BY #{order_sql.sub("r.updated_at", "p.reviewed_at").sub("g.", "p.")},
+                 p.ip_text, l.last_seen_at DESC
       SQL
 
-      users = load_users(rows.map(&:user_id))
+      users = load_users(rows.map(&:user_id) + rows.map(&:reviewed_by_id).compact)
       groups =
         rows
           .group_by(&:ip_text)
           .map do |ip_text, entries|
+            first = entries.first
+            accounts =
+              entries
+                .group_by(&:user_id)
+                .filter_map do |user_id, list|
+                  next unless users[user_id]
+                  users[user_id].merge(
+                    ips: list.map(&:ip).uniq,
+                    first_seen_at: list.map(&:first_seen_at).min,
+                    last_seen_at: list.map(&:last_seen_at).max,
+                  )
+                end
             {
               ip: ip_text,
-              user_count: entries.first.user_count,
-              last_seen_at: entries.first.group_last_seen_at,
-              accounts:
-                entries
-                  .group_by(&:user_id)
-                  .filter_map do |user_id, list|
-                    next unless users[user_id]
-                    users[user_id].merge(
-                      ips: list.map(&:ip).uniq,
-                      first_seen_at: list.map(&:first_seen_at).min,
-                      last_seen_at: list.map(&:last_seen_at).max,
-                    )
-                  end,
+              user_count: first.user_count,
+              user_ids: entries.map(&:user_id).uniq.sort,
+              last_seen_at: first.group_last_seen_at,
+              reviewed: done,
+              # Schon einmal erledigt, aber inzwischen ein neues Konto dazu
+              reopened: !done && first.review_id.present?,
+              reviewed_at: first.reviewed_at,
+              reviewed_by: users[first.reviewed_by_id]&.slice(:id, :username),
+              review_note: first.review_note,
+              allowed_pairs: Pairs.among(entries.map(&:user_id).uniq),
+              accounts: accounts,
             }
           end
 
-      { groups: groups, page: page, has_more: groups.size == PAGE_SIZE }
+      { groups: groups, offset: offset, status: done ? "done" : "open", has_more: groups.size == PAGE_SIZE }
     end
 
     # Alle IPs eines Kontos und die Konten, mit denen es IPs teilt
@@ -130,18 +174,24 @@ module ::CsIpLogger
       users = load_users(shared.map(&:user_id))
       by_ip = shared.group_by(&:ip_text)
       ignored_list = ignored
+      allowed = Pairs.for_user(user.id)
 
       linked =
         shared
           .group_by(&:user_id)
           .filter_map do |user_id, list|
             next unless users[user_id]
+            pair = allowed[user_id]
             users[user_id].merge(
               shared_ips: list.map(&:ip_text).uniq,
               last_seen_at: list.map(&:last_seen_at).max,
+              allowed_pair_id: pair&.id,
+              allowed_note: pair&.note,
             )
           end
-          .sort_by { |u| [-u[:shared_ips].size, -(u[:last_seen_at]&.to_i || 0)] }
+          .sort_by do |u|
+            [u[:allowed_pair_id] ? 1 : 0, -u[:shared_ips].size, -(u[:last_seen_at]&.to_i || 0)]
+          end
 
       {
         user: load_users([user.id])[user.id],
@@ -153,7 +203,11 @@ module ::CsIpLogger
               first_seen_at: row.first_seen_at,
               last_seen_at: row.last_seen_at,
               ignored: ignored?(row.ip, ignored_list),
-              shared_with: (by_ip[row.ip_text] || []).map(&:user_id).uniq.count { |id| users[id] },
+              shared_with:
+                (by_ip[row.ip_text] || [])
+                  .map(&:user_id)
+                  .uniq
+                  .count { |id| users[id] && !allowed[id] },
             }
           end,
         linked_accounts: linked,

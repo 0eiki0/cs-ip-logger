@@ -21,6 +21,7 @@ require_relative "lib/cs_ip_logger/engine"
 after_initialize do
   require_relative "lib/cs_ip_logger/recorder"
   require_relative "lib/cs_ip_logger/queries"
+  require_relative "lib/cs_ip_logger/pairs"
   require_relative "lib/cs_ip_logger/user_ip_patch"
   require_relative "app/controllers/cs_ip_logger/admin_controller"
   require_relative "app/jobs/scheduled/cs_ip_logger_cleanup"
@@ -41,9 +42,15 @@ after_initialize do
   end
 
   # Gelöschte oder anonymisierte Konten: Einträge entfernen
-  on(:user_destroyed) { |user| CsIpLogger::Recorder.forget(user.id) }
+  on(:user_destroyed) do |user|
+    CsIpLogger::Recorder.forget(user.id)
+    CsIpLogger::Pairs.forget_user(user.id)
+  end
   on(:user_anonymized) do |data|
     user = data.is_a?(Hash) ? data[:user] : data
-    CsIpLogger::Recorder.forget(user.id) if user
+    if user
+      CsIpLogger::Recorder.forget(user.id)
+      CsIpLogger::Pairs.forget_user(user.id)
+    end
   end
 end

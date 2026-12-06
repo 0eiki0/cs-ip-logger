@@ -4,33 +4,39 @@ import { on } from "@ember/modifier";
 import { action } from "@ember/object";
 import { ajax } from "discourse/lib/ajax";
 import { i18n } from "discourse-i18n";
-import { formatTime } from "../lib/cs-ip-format";
-import CsIpAccount from "./cs-ip-account";
+import CsIpGroup from "./cs-ip-group";
 
-// Übersicht: alle IPs/Netze, die von mehreren Konten genutzt wurden,
-// die zuletzt aktiven zuerst.
+// Übersicht der Überschneidungen mit zwei Listen: offen und erledigt.
 export default class CsIpOverlaps extends Component {
+  @tracked status = "open";
   @tracked groups = [];
-  @tracked page = 0;
   @tracked hasMore = false;
   @tracked loading = false;
   @tracked error = false;
 
   constructor() {
     super(...arguments);
-    this.load(0);
+    this.load(true);
   }
 
-  async load(page) {
+  get isOpen() {
+    return this.status === "open";
+  }
+
+  // Ab der Anzahl schon geladener Einträge weiterladen – so stimmt die
+  // Position auch, wenn zwischendurch Einträge abgearbeitet wurden.
+  async load(reset = false) {
     this.loading = true;
     this.error = false;
+    const status = this.status;
     try {
       const result = await ajax("/cs-ip-logger/overlaps.json", {
-        data: { page },
+        data: { offset: reset ? 0 : this.groups.length, status },
       });
-      this.groups =
-        page === 0 ? result.groups : [...this.groups, ...result.groups];
-      this.page = page;
+      if (status !== this.status) {
+        return; // inzwischen umgeschaltet
+      }
+      this.groups = reset ? result.groups : [...this.groups, ...result.groups];
       this.hasMore = result.has_more;
     } catch {
       this.error = true;
@@ -40,8 +46,33 @@ export default class CsIpOverlaps extends Component {
   }
 
   @action
+  showOpen() {
+    this.switchTo("open");
+  }
+
+  @action
+  showDone() {
+    this.switchTo("done");
+  }
+
+  switchTo(status) {
+    if (this.status === status) {
+      return;
+    }
+    this.status = status;
+    this.groups = [];
+    this.load(true);
+  }
+
+  @action
   loadMore() {
-    this.load(this.page + 1);
+    this.load();
+  }
+
+  // Nach "erledigt", "wieder öffnen" oder "Ausnahme" aus dieser Liste nehmen
+  @action
+  removeGroup(group) {
+    this.groups = this.groups.filter((g) => g !== group);
   }
 
   <template>
@@ -50,29 +81,31 @@ export default class CsIpOverlaps extends Component {
           "cs_ip_logger.overlaps.description"
         }}</p>
 
+      <div class="cs-ip-switch">
+        <button
+          type="button"
+          class="btn {{if this.isOpen 'btn-primary' 'btn-default'}}"
+          {{on "click" this.showOpen}}
+        >{{i18n "cs_ip_logger.overlaps.open"}}</button>
+        <button
+          type="button"
+          class="btn {{if this.isOpen 'btn-default' 'btn-primary'}}"
+          {{on "click" this.showDone}}
+        >{{i18n "cs_ip_logger.overlaps.done"}}</button>
+      </div>
+
       {{#each this.groups as |group|}}
-        <section class="cs-ip-group">
-          <header class="cs-ip-group__header">
-            <code class="cs-ip-group__ip">{{group.ip}}</code>
-            <span class="cs-ip-group__count">{{i18n
-                "cs_ip_logger.overlaps.accounts"
-                count=group.user_count
-              }}</span>
-            <span class="cs-ip-group__time">{{i18n
-                "cs_ip_logger.columns.last_seen"
-              }}:
-              {{formatTime group.last_seen_at}}</span>
-          </header>
-          {{#each group.accounts as |account|}}
-            <CsIpAccount @account={{account}} />
-          {{/each}}
-        </section>
+        <CsIpGroup @group={{group}} @onResolved={{this.removeGroup}} />
       {{else}}
         {{#unless this.loading}}
           {{#unless this.error}}
-            <p class="cs-ip-logger__empty">{{i18n
-                "cs_ip_logger.overlaps.empty"
-              }}</p>
+            <p class="cs-ip-logger__empty">
+              {{#if this.isOpen}}
+                {{i18n "cs_ip_logger.overlaps.empty"}}
+              {{else}}
+                {{i18n "cs_ip_logger.overlaps.empty_done"}}
+              {{/if}}
+            </p>
           {{/unless}}
         {{/unless}}
       {{/each}}

@@ -13,6 +13,16 @@ und zeigt an, welche Konten dieselbe IP genutzt haben (mögliche Doppelaccounts)
 - **Überschneidungen** (Admin → Plugins → IP-Protokoll → Überschneidungen):
   alle IPs, die von mehreren Konten genutzt wurden, mit Status der Konten
   (gesperrt, stummgeschaltet, Team).
+- **Abarbeiten:** Jede Überschneidung kann als „erledigt“ markiert werden und
+  rutscht dann in die Liste „Erledigt“ (mit Name und Datum, rückgängig über
+  „Wieder öffnen“). Kommt später ein neues Konto auf dieselbe IP dazu, ist der
+  Eintrag automatisch wieder offen.
+- **Ausnahmen** (Reiter „Ausnahmen“, direkt an einer Überschneidung oder auf
+  der Benutzerseite): Kontenpaare wie Geschwister über einen Anschluss lösen
+  keine Meldung mehr aus. Taucht ein weiteres Konto auf derselben IP auf, wird
+  die Überschneidung trotzdem gemeldet.
+- Erledigt-Markierungen und Ausnahmen landen im Staff-Protokoll
+  (Admin → Logs → Staff-Aktionen).
 - **Suche** (Admin → Plugins → IP-Protokoll → Suche): Benutzername → alle IPs
   und verknüpften Konten; IP oder Netz (z. B. `1.2.3.0/24`) → alle Konten.
 - **Benutzerseite** (Admin → Benutzer → Konto): Button „IP-Protokoll“ mit
@@ -50,5 +60,7 @@ einen Deploy-Key oder einen Token in der URL). Danach `./launcher rebuild app`.
 - **Datenschutz (DSGVO):** IP-Adressen sind personenbezogene Daten. Das
   Speichern zur Missbrauchsabwehr sollte in der Datenschutzerklärung stehen
   (Zweck, Speicherdauer). Die Löschfrist sorgt für die Datensparsamkeit.
+- Erledigt-Markierungen gelten für die angezeigte IP bzw. das Netz. Wird
+  `cs_ip_logger_match_subnet` umgestellt, erscheinen die Einträge neu als offen.
 - Discourse selbst speichert weiterhin seine eigenen IP-Daten; das Plugin
   ändert daran nichts.

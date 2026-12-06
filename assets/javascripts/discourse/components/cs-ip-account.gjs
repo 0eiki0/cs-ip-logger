@@ -36,6 +36,10 @@ import { adminUserUrl, formatTime, joinList } from "../lib/cs-ip-format";
       {{/if}}
     </span>
 
+    {{#if (has-block)}}
+      <span class="cs-ip-account__actions">{{yield}}</span>
+    {{/if}}
+
     <span class="cs-ip-account__meta">
       {{#if @account.shared_ips}}
         <span class="cs-ip-account__shared">

@@ -35,13 +35,20 @@ export default class CsIpLoggerUser extends Component {
       return;
     }
     this.loading = true;
+    try {
+      await this.reload();
+    } finally {
+      this.loading = false;
+    }
+  }
+
+  @action
+  async reload() {
     this.error = false;
     try {
       this.report = await ajax(`/cs-ip-logger/users/${this.user.id}.json`);
     } catch {
       this.error = true;
-    } finally {
-      this.loading = false;
     }
   }
 
@@ -65,7 +72,10 @@ export default class CsIpLoggerUser extends Component {
         {{else if this.error}}
           <p class="cs-ip-logger__error">{{i18n "cs_ip_logger.error"}}</p>
         {{else if this.report}}
-          <CsIpUserReport @report={{this.report}} />
+          <CsIpUserReport
+            @report={{this.report}}
+            @onChanged={{this.reload}}
+          />
         {{/if}}
       {{/if}}
     </div>

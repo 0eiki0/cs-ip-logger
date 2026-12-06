@@ -5,5 +5,6 @@ export default {
   map() {
     this.route("cs-ip-logger-overlaps", { path: "overlaps" });
     this.route("cs-ip-logger-search", { path: "search" });
+    this.route("cs-ip-logger-pairs", { path: "exceptions" });
   },
 };

@@ -68,7 +68,10 @@ export default class CsIpSearch extends Component {
           <div class="cs-ip-search__user">
             <CsIpAccount @account={{this.result.user}} />
           </div>
-          <CsIpUserReport @report={{this.result}} />
+          <CsIpUserReport
+            @report={{this.result}}
+            @onChanged={{this.search}}
+          />
         {{else if (eqType this.result "ip")}}
           <h3><code>{{this.result.ip}}</code></h3>
           {{#each this.result.accounts as |account|}}
